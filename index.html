@@ -98,8 +98,9 @@
         .sg-left .sg-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .stock-thumb { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; background: #f2f2f2; flex-shrink: 0; border: 1px solid #eee; cursor: pointer; }
         span.stock-thumb { display: flex; align-items: center; justify-content: center; font-size: 1.45rem; color: #c8c8c8; border: 1px dashed #ddd; }
-        .stock-item-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
-        .stock-item-info .si-text { min-width: 0; }
+        .stock-item-info { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 0; }
+        .stock-item-info .si-text { min-width: 0; overflow-wrap: anywhere; }
+        .stock-item-info h4 { overflow-wrap: anywhere; }
         .stock-img { display: inline-block; margin-top: 5px; margin-right: 6px; font-size: 0.72rem; color: var(--info); background: rgba(0,122,255,0.08); border-radius: 4px; padding: 2px 8px; text-decoration: none; cursor: pointer; }
         .stock-img:hover { background: rgba(0,122,255,0.16); }
         .stock-img.del { color: var(--danger); background: rgba(255,23,68,0.08); }
@@ -155,7 +156,7 @@
         .stock-item { background: #fcfcfc; border: 1px solid #eee; border-radius: var(--radius); padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
         .stock-item-info h4 { margin: 0 0 5px 0; font-size: 1rem; }
         .stock-item-info p { margin: 0; font-size: 0.8rem; color: #666; }
-        .stock-item-value { text-align: right; }
+        .stock-item-value { text-align: right; flex-shrink: 0; margin-left: 10px; }
         .stock-item-value .total-val { font-size: 1.1rem; font-weight: bold; color: var(--primary-color); }
         .stock-item-value .avg-cost { font-size: 0.8rem; color: #999; }
         
@@ -246,6 +247,14 @@
         .tag-danger { background: rgba(255,23,68,0.1); color: var(--danger); }
         .tag-warn { background: rgba(255,152,0,0.12); color: #e65100; }
         .tag-mute { background: #f2f2f2; color: #888; }
+        .tag-paid { background: rgba(31,138,76,0.12); color: #1f8a4c; font-weight: bold; }
+        .payback-line { font-size: 0.72rem; margin-top: 3px; color: #7a8296; line-height: 1.5; }
+        .payback-line.done { color: #1f8a4c; }
+        .payback-line .pb-bar { display: inline-block; width: 54px; height: 5px; border-radius: 3px; background: #e8edf3; vertical-align: 1px; margin: 0 5px 0 2px; overflow: hidden; }
+        .payback-line .pb-fill { display: block; height: 100%; background: #c9a227; border-radius: 3px; }
+        .payback-line.done .pb-fill { background: #1f8a4c; }
+        .stock-sum-bar .ssb-item.paid { background: #eefaf2; border-color: #cfe9d8; color: #1f8a4c; }
+        .stock-sum-bar .ssb-item.paid b { color: #1f8a4c; }
 
         /* ===== 快捷操作（电脑端工作台） ===== */
         .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -982,10 +991,11 @@
                         <option value="value" data-page-node-id="1uIuldGHFH7f5qe2syEzyJ">按库存金额</option>
                         <option value="qty" data-page-node-id="8QKay2a7oa0VyDOhEtEptp">按库存数量</option>
                         <option value="name" data-page-node-id="DADzPVq7FW6jJGjapSBjnd">按名称</option>
+                        <option value="payback">按回本进度</option>
                     </select>
                 </div>
                 <div id="stockSummaryBar" class="stock-sum-bar" data-page-node-id="pageStock02"></div>
-                <div class="sync-status" style="margin: 0 0 12px; text-align: left;" data-page-node-id="LjXzNa1QCDfPo1fn5kMT7e">💡 每个商品可点「🖼️ 加图片」上传一张照片（自动压缩，不占多少空间）；加了图之后，入库 / 出单 / 采购选商品时会直接显示缩略图，一眼就能认出来，不用一个个看文字<br>💡 不卖的款式可点"删除"移除：库存清除后无法再出单，历史销售记录会保留<br>💡 0 库存的商品会显示「N 天后自动清理」：连续 7 天没库存就自动从本表移除（历史流水照样保留）；只要还有「待收货」的采购单就不会被清，补货后倒计时自动取消</div>
+                <div class="sync-status" style="margin: 0 0 12px; text-align: left;" data-page-node-id="LjXzNa1QCDfPo1fn5kMT7e">💡 每个商品可点「🖼️ 加图片」上传一张照片（自动压缩，不占多少空间）；加了图之后，入库 / 出单 / 采购选商品时会直接显示缩略图，一眼就能认出来，不用一个个看文字<br>💡 不卖的款式可点"删除"移除：库存清除后无法再出单，历史销售记录会保留<br>💡 0 库存的商品会显示「N 天后自动清理」：连续 7 天没库存就自动从本表移除（历史流水照样保留）；只要还有「待收货」的采购单就不会被清，补货后倒计时自动取消<br>💡 每个款会算「回本」：<b>净收（卖出货款 − 退款 − 手续费）≥ 累计进货成本</b> 就打上「✅ 已回本」，说明这批本钱已经捞回来了、剩下的库存基本是净赚；没回本的显示进度条和「还差多少」。右上角排序选「按回本进度」可把已回本的排在最前面</div>
                 <div id="stockList" class="stock-list" data-page-node-id="mo0x63y9hKRifTtiya37h6"></div>
             </div>
         </div>
@@ -1237,7 +1247,7 @@
         const FILE_NAME = 'pdd_biz_data.json';
 
         /* ==================== 版本与更新自检（新增） ==================== */
-        const APP_BUILD = '2026-11-24 23';
+        const APP_BUILD = '2026-12-04 12';
         const MANUAL_SYNC_ONLY = true;
 
         function getFeeRate() {
@@ -5005,6 +5015,47 @@
             return removed;
         }
 
+        /* ===== 回本统计 =====
+           口径：净收 = 出单货款 − 退货退款 − 出单手续费；净收 ≥ 累计进货成本 就算已回本。
+           意思是「这个款卖出去的钱，已经把压在这批货上的本钱捞回来了」，
+           回本之后手里剩的库存基本就是净赚的了。
+           先遍历一次流水建索引，再按商品查表 —— 商品多、流水多时手机上才不会卡。 */
+        function buildPaybackMap() {
+            const m = {};
+            (appData.records || []).forEach(r => {
+                if (!r || !r.name) return;
+                const k = String(r.name).toLowerCase();
+                let o = m[k];
+                if (!o) o = m[k] = { purchase: 0, revenue: 0, refund: 0, fee: 0 };
+                const qty = Number(r.qty) || 0;
+                if (r.type === 'in') {
+                    o.purchase += (Number(r.cost) || 0) * qty;
+                } else if (r.type === 'out') {
+                    o.revenue += (Number(r.price) || 0) * qty;
+                    o.fee += (Number(r.fee) || 0);
+                } else if (r.type === 'return') {
+                    o.refund += (Number(r.price) || 0) * qty;
+                }
+            });
+            return m;
+        }
+
+        function paybackOf(p, map) {
+            const o = (map && map[String(p.name || '').toLowerCase()]) || { purchase: 0, revenue: 0, refund: 0, fee: 0 };
+            const net = o.revenue - o.refund - o.fee;
+            const purchase = o.purchase;
+            const hasIn = purchase > 0.0001;
+            return {
+                purchase: purchase,
+                net: net,
+                hasIn: hasIn,
+                hasOut: o.revenue > 0.0001,
+                done: hasIn && net >= purchase,
+                ratio: hasIn ? Math.max(0, Math.min(1, net / purchase)) : 0,
+                gap: purchase - net
+            };
+        }
+
         function getStockSort() {
             return localStorage.getItem('pddStockSort') || 'value';
         }
@@ -5018,8 +5069,10 @@
             const container = document.getElementById('stockList');
             const keys = Object.keys(appData.products);
             const sortMode = getStockSort();
-            // 顶部汇总：品类数 / 总件数 / 总库存金额 / 缺货款数
+            const paybackMap = buildPaybackMap();
+            // 顶部汇总：品类数 / 总件数 / 总库存金额 / 缺货款数 / 已回本款数
             const sumBar = document.getElementById('stockSummaryBar');
+            let paidCnt = 0;
             if (sumBar) {
                 let kinds = 0, qty = 0, val = 0, zeroCnt = 0;
                 keys.forEach(k => {
@@ -5029,14 +5082,24 @@
                     qty += q;
                     val += q * (Number(p.cost) || 0);
                     if (q <= 0.0001) zeroCnt++;
+                    if (paybackOf(p, paybackMap).done) paidCnt++;
                 });
                 sumBar.innerHTML =
                     '<span class="ssb-item"><b>' + kinds + '</b> 在售品类</span>' +
                     '<span class="ssb-item"><b>' + fmtQty(qty) + '</b> 件库存</span>' +
                     '<span class="ssb-item"><b>¥' + val.toFixed(2) + '</b> 库存金额</span>' +
+                    (paidCnt ? '<span class="ssb-item paid"><b>' + paidCnt + '</b> 个已回本</span>' : '') +
                     (zeroCnt ? '<span class="ssb-item zero"><b>' + zeroCnt + '</b> 个缺货</span>' : '');
             }
-            if (sortMode === 'qty') {
+            if (sortMode === 'payback') {
+                keys.sort((a, b) => {
+                    const pa = paybackOf(appData.products[a], paybackMap);
+                    const pb = paybackOf(appData.products[b], paybackMap);
+                    if (pa.done !== pb.done) return pa.done ? -1 : 1;
+                    if (Math.abs(pb.ratio - pa.ratio) > 0.0005) return pb.ratio - pa.ratio;
+                    return pb.net - pa.net;
+                });
+            } else if (sortMode === 'qty') {
                 keys.sort((a, b) => appData.products[b].stock - appData.products[a].stock);
             } else if (sortMode === 'value') {
                 keys.sort((a, b) => (appData.products[b].stock * appData.products[b].cost) - (appData.products[a].stock * appData.products[a].cost));
@@ -5066,6 +5129,22 @@
                 } else if (low) {
                     tag = '<span class="stock-tag tag-warn">库存偏低</span>';
                 }
+                // 回本提示：已回本 → 绿色标签 + 净收/进货；未回本 → 进度条 + 还差多少
+                const pb = paybackOf(p, paybackMap);
+                let pbTag = '', pbLine = '';
+                const fmtMoney = n => '¥' + n.toFixed(2);
+                if (pb.done) {
+                    const extra = pb.net - pb.purchase;
+                    pbTag = '<span class="stock-tag tag-paid">✅ 已回本</span>';
+                    pbLine = '<div class="payback-line done">净收 ' + fmtMoney(pb.net) + ' ／ 进货 ' + fmtMoney(pb.purchase) +
+                        (extra > 0.009 ? ' ｜ 多赚 ' + fmtMoney(extra) : '') + '</div>';
+                } else if (pb.hasIn) {
+                    const pct = Math.round(pb.ratio * 100);
+                    pbLine = '<div class="payback-line"><span class="pb-bar"><span class="pb-fill" style="width:' + pct + '%"></span></span>' +
+                        '回本 ' + pct + '% ｜ 还差 ' + fmtMoney(Math.max(0, pb.gap)) + '</div>';
+                } else if (pb.hasOut) {
+                    pbLine = '<div class="payback-line">⚠️ 缺进货流水，无法算回本</div>';
+                }
                 const thumb = p.img
                     ? `<img class="stock-thumb" src="${p.img}" alt="" data-img="${esc(key)}">`
                     : `<span class="stock-thumb" title="还没有图片">📦</span>`;
@@ -5090,8 +5169,9 @@
                     <div class="stock-item-info">
                         ${thumb}
                         <div class="si-text">
-                            <h4>${esc(p.name)}${tag}</h4>
+                            <h4>${esc(p.name)}${tag}${pbTag}</h4>
                             <p>库存: ${p.stock.toFixed(2)} 件</p>
+                            ${pbLine}
                             <div><button type="button" class="stock-expand" data-stock-toggle="${esc(key)}" data-closed-text="${closedText}" data-open-text="${openText}">${closedText}</button>${imgBtn}</div>
                         </div>
                     </div>
