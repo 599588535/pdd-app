@@ -370,6 +370,19 @@
         .field-scan-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
         .btn-mini-scan { padding: 4px 10px; font-size: 0.72rem; border-radius: 20px; border: 1px solid #cfd8e3; background: #fff; color: #3d6ea8; cursor: pointer; white-space: nowrap; }
         .btn-mini-scan:active { background: #eef6ff; }
+        /* 「快递公司 / 备注」折叠行：默认收起，需要时点开，省出表单高度 */
+        .pur-more-toggle {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 0.78rem; color: var(--text-sub);
+            padding: 8px 2px; cursor: pointer; user-select: none;
+            border-top: 1px dashed #eee; margin-top: 4px;
+        }
+        .pur-more-toggle .pm-arrow { display: inline-block; font-size: 0.62rem; transition: transform 0.18s; color: #aaa; }
+        .pur-more-toggle.open .pm-arrow { transform: rotate(90deg); }
+        .pur-more-toggle .pm-sum {
+            margin-left: auto; font-size: 0.72rem; color: #999;
+            max-width: 58%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
         .btn-mini-scan.grey { color: #6b7280; border-color: #e2e6ec; }
         .field-scan-tip { font-size: 0.68rem; color: #9aa3b2; }
 
@@ -571,7 +584,6 @@
                     <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none;" data-page-node-id="3gycywXLp73rQEKERaDztX">
                     <div id="scanResult" data-page-node-id="pDEWrdp2zGorYECsEgdC37"></div>
                     <label class="scan-opt" data-page-node-id="K7othEZM68GQrqDVVo5z9p"><input type="checkbox" id="autoStockOnScan" data-page-node-id="Uel8hD7gDlrR0k6HsOBB2F"> 核销后自动入库（需已填进货单价）</label>
-                    <div class="scan-hint" data-page-node-id="cvPJAtxvNVXW5pVmXjNHW7">💡 录待收货时把面单上的<b>订单号（16 位纯数字）</b>填进「订单号」栏即可。收快递时用扫码枪 / 「📷 扫」摄像头 / 「🖼️ 选图」扫面单上的<b>订单号条码</b>，扫到即自动把对应商品标记为「✅ 已收货」，不用再手点。<br>📦 兼容性：面单条码上带的 <b>JD 前缀</b>、尾部件序号（<b>-1-1 / -2-3</b>）都会自动忽略；没填快递单号的记录，靠订单号也能对上。一票多件扫任意一个包裹都会整单核销。</div>
                 </div>
             </div>
 
@@ -605,28 +617,33 @@
                             <div id="purAccountSuggestions" class="suggestions" data-page-node-id="purAcct06"></div>
                         </div>
                     </div>
-                    <div style="display: flex; gap: 10px;" data-page-node-id="XtXHgOGnGQZnGvZcnCJhpH">
-                        <div class="form-group" style="flex: 1;" data-page-node-id="Z4dYLsqgCTZdVOEBiY1WLn">
-                            <label data-page-node-id="hKqK6y0nFhtSSzEN8ckUJQ">订单号（16 位纯数字 · 扫码自动核销）</label>
-                            <input type="text" id="purOrder" inputmode="numeric" placeholder="例如：3658286101726292" data-page-node-id="nHcRl5aPx20dSnJEDqEYBz">
-                            <div class="field-scan-row" data-page-node-id="orderScanRow01">
-                                <button type="button" class="btn-mini-scan" onclick="scanIntoField('purOrder')" data-page-node-id="orderScanBtn01">📷 扫面单</button>
-                                <button type="button" class="btn-mini-scan grey" onclick="scanIntoFieldByImage('purOrder')" data-page-node-id="orderScanBtn02">🖼️ 选图</button>
-                                <span class="field-scan-tip" data-page-node-id="orderScanTip01">扫一下就自动填好 16 位订单号</span>
-                            </div>
-                        </div>
-                        <div class="form-group" style="flex: 1;" data-page-node-id="615Fs9CyUyDR03QGIDzTBh">
-                            <label data-page-node-id="nR3D7o9dldfYNG9Bczh3HS">快递公司 (选填)</label>
-                            <input type="text" id="purCourier" placeholder="例如：京东物流" data-page-node-id="h7IL0TTNILZjjJ2OYuRMxH">
+                    <div class="form-group" data-page-node-id="Z4dYLsqgCTZdVOEBiY1WLn">
+                        <label data-page-node-id="hKqK6y0nFhtSSzEN8ckUJQ">订单号（16 位纯数字 · 扫码自动核销）</label>
+                        <input type="text" id="purOrder" inputmode="numeric" placeholder="例如：3658286101726292" data-page-node-id="nHcRl5aPx20dSnJEDqEYBz">
+                        <div class="field-scan-row" data-page-node-id="orderScanRow01">
+                            <button type="button" class="btn-mini-scan" onclick="scanIntoField('purOrder')" data-page-node-id="orderScanBtn01">📷 扫面单</button>
+                            <button type="button" class="btn-mini-scan grey" onclick="scanIntoFieldByImage('purOrder')" data-page-node-id="orderScanBtn02">🖼️ 选图</button>
+                            <span class="field-scan-tip" data-page-node-id="orderScanTip01">扫一下就自动填好 16 位订单号</span>
                         </div>
                     </div>
                     <div class="form-group" data-page-node-id="qaqICDc9rodpHRa1Ht7fm1">
                         <label data-page-node-id="JHTC8BVqFXZHK72bdccLCA">快递单号（选填 · 扫面单也能核销）</label>
                         <input type="text" id="purTracking" placeholder="不填也行：扫面单上的订单号条码即可（-1-1 不用填）" data-page-node-id="ozgFDkrHAZ25H3buAMwz54">
                     </div>
-                    <div class="form-group" data-page-node-id="dQs8vF0SC8OmWORD1tTLin">
-                        <label data-page-node-id="6CMvvAyA3qF06buqJcPNsh">备注 (店铺/其他)</label>
-                        <input type="text" id="purNote" placeholder="例如：京东自营店" data-page-node-id="zBTMiHnGA9qIDILpK8DyD0">
+                    <div class="pur-more-toggle" id="purMoreToggle" onclick="togglePurMore()" data-page-node-id="purMoreToggle01">
+                        <span class="pm-arrow" data-page-node-id="purMoreArrow01">▶</span>
+                        <span data-page-node-id="purMoreLabel01">快递公司 / 备注</span>
+                        <span class="pm-sum" id="purMoreSum" data-page-node-id="purMoreSum01"></span>
+                    </div>
+                    <div id="purMoreBox" style="display: none;" data-page-node-id="purMoreBox01">
+                        <div class="form-group" data-page-node-id="615Fs9CyUyDR03QGIDzTBh">
+                            <label data-page-node-id="nR3D7o9dldfYNG9Bczh3HS">快递公司 (选填)</label>
+                            <input type="text" id="purCourier" placeholder="例如：京东物流" oninput="updatePurMoreSum()" data-page-node-id="h7IL0TTNILZjjJ2OYuRMxH">
+                        </div>
+                        <div class="form-group" data-page-node-id="dQs8vF0SC8OmWORD1tTLin">
+                            <label data-page-node-id="6CMvvAyA3qF06buqJcPNsh">备注 (店铺/其他)</label>
+                            <input type="text" id="purNote" placeholder="例如：京东自营店" oninput="updatePurMoreSum()" data-page-node-id="zBTMiHnGA9qIDILpK8DyD0">
+                        </div>
                     </div>
                     <div class="lock-row" onclick="event.preventDefault(); document.getElementById('purLock').checked = !document.getElementById('purLock').checked;" data-page-node-id="X3kwoh3B58WW7QTabJdwwa">
                         <input type="checkbox" id="purLock" onclick="event.stopPropagation();" data-page-node-id="Fzvd5pbcGP2z36cDDNCAVP">
@@ -1247,7 +1264,7 @@
         const FILE_NAME = 'pdd_biz_data.json';
 
         /* ==================== 版本与更新自检（新增） ==================== */
-        const APP_BUILD = '2026-12-04 12';
+        const APP_BUILD = '2026-12-14 12';
         const MANUAL_SYNC_ONLY = true;
 
         function getFeeRate() {
@@ -1258,6 +1275,19 @@
         function todayStr() {
             const d = new Date();
             return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+
+        // 运费/支出只有「日期」输入框，以前时间被固定写成当天 12:00（所以同一天的记录全挤在中午）。
+        // 现在：选的是今天 → 用此刻的真实时间；选的是别的日子 → 用那天的日期 + 此刻的时分秒。
+        function tsFromDate(dateStr) {
+            const s = String(dateStr || '').trim();
+            const now = new Date();
+            const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (!m) return now.toISOString();
+            if (s === todayStr()) return now.toISOString();
+            const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]),
+                now.getHours(), now.getMinutes(), now.getSeconds());
+            return d.toISOString();
         }
 
         // 出单「数量」的统一显示：整数不带小数，小数保留 1 位（拆分销售会出现半件）
@@ -3450,7 +3480,7 @@
                 return;
             }
 
-            addRecord('ship', { name: note || '运费支出', qty: amount, price: 0, cost: 0, timestamp: new Date(date + 'T12:00:00').toISOString() });
+            addRecord('ship', { name: note || '运费支出', qty: amount, price: 0, cost: 0, timestamp: tsFromDate(date) });
         });
 
         document.getElementById('formExpense').addEventListener('submit', (e) => {
@@ -3470,7 +3500,7 @@
                 cost: 0,
                 category: cat,
                 note: note,
-                timestamp: new Date(date + 'T12:00:00').toISOString()
+                timestamp: tsFromDate(date)
             });
         });
 
@@ -3675,6 +3705,27 @@
 
         /* ==================== 采购待收货清单 ==================== */
 
+        // 「快递公司 / 备注」折叠：默认收起，收起时把已填内容显示在标题右侧，避免填了看不见
+        function togglePurMore(force) {
+            const box = document.getElementById('purMoreBox');
+            const tg = document.getElementById('purMoreToggle');
+            if (!box) return;
+            const open = (force === true || force === false) ? force : (box.style.display === 'none');
+            box.style.display = open ? 'block' : 'none';
+            if (tg) tg.classList.toggle('open', open);
+            updatePurMoreSum();
+        }
+
+        function updatePurMoreSum() {
+            const box = document.getElementById('purMoreBox');
+            const sum = document.getElementById('purMoreSum');
+            if (!box || !sum) return;
+            const cEl = document.getElementById('purCourier');
+            const nEl = document.getElementById('purNote');
+            const parts = [(cEl ? cEl.value : '').trim(), (nEl ? nEl.value : '').trim()].filter(Boolean);
+            sum.textContent = (box.style.display === 'none' && parts.length) ? '已填：' + parts.join(' / ') : '';
+        }
+
         document.getElementById('formPurchase').addEventListener('submit', (e) => {
             e.preventDefault();
             const name = document.getElementById('purName').value.trim();
@@ -3741,6 +3792,7 @@
                 if (elCourier) elCourier.value = courier;
                 if (elTrack) elTrack.value = trackingNo;
             }
+            updatePurMoreSum();   // 备注被 reset 清了，收起状态下同步刷新右侧提示
 
             // 聚焦数量框：录同一商品时通常只想改数量后回车，不再绕回商品名
             const elQty = document.getElementById('purQty');
@@ -5999,11 +6051,15 @@
                     otherExp += r.qty || 0;
                 }
             });
-            const money = v => '¥' + Number(v || 0).toFixed(2);
+            // 负数显示成 -¥155.00，不要 ¥-155.00（亏损时更顺眼）
+            const money = v => { const n = Number(v || 0); return (n < 0 ? '-¥' : '¥') + Math.abs(n).toFixed(2); };
+            // 纯利润 = 销售利润（已扣货成本/手续费、退货已冲减）− 运费；其他支出不计入（保持一致口径，只扣运费）
+            const netProfit = profit - shipExp;
             // k = 点格子后要看的明细类型（showTodayDetail 按它过滤今日单子）
             const items = [
                 { l: '今日出单', v: fmtQty(qtySold) + ' 件', k: 'out' },
                 { l: '今日销售利润', v: money(profit), alert: profit < 0, k: 'sale' },
+                { l: '今日纯利润', v: money(netProfit), alert: netProfit < 0, k: 'net' },
                 { l: '今日销售额', v: orderCount || retCnt ? money(sales) : '—', k: 'sale' },
                 { l: '出单记录', v: (orderCount || 0) + ' 条', k: 'out' },
                 { l: '今日入库', v: inCnt ? (inCnt + ' 笔') : '—', k: 'in' },
@@ -6024,6 +6080,7 @@
         const TODAY_DETAIL_DEFS = {
             out:    { title: '🛒 今日出单明细', types: ['out'] },
             sale:   { title: '💰 今日销售明细（出单 + 退货）', types: ['out', 'return'] },
+            net:    { title: '💴 今日纯利润明细（销售利润 − 运费）', types: ['out', 'return', 'ship'] },
             in:     { title: '📦 今日入库明细', types: ['in'] },
             return: { title: '🔄 今日退货明细', types: ['return'] },
             exp:    { title: '💸 今日支出明细（运费 + 其他支出）', types: ['ship', 'expense'] }
@@ -6134,6 +6191,14 @@
                 let ship = 0, other = 0;
                 list.forEach(r => { if (r.type === 'ship') ship += r.qty || 0; else other += r.qty || 0; });
                 sum = `共 ${list.length} 条 ｜ 运费 ${m2(ship)} ｜ 其他支出 ${m2(other)} ｜ 合计 ${m2(ship + other)}`;
+            } else if (todayDetailKind === 'net') {
+                let profit = 0, ship = 0;
+                list.forEach(r => {
+                    if (r.type === 'out') profit += (r.price || 0) * (r.qty || 0) - (r.cost || 0) * (r.qty || 0) - (r.fee || 0);
+                    else if (r.type === 'return') profit -= ((r.price || 0) - returnUnitCost(r)) * (r.qty || 0);
+                    else ship += r.qty || 0;
+                });
+                sum = `销售利润 ${m2(profit)} − 运费 ${m2(ship)} ＝ 纯利润 ${m2(profit - ship)}<br>（口径只扣运费，其他支出不计入；看合计请点「今日支出」格）`;
             }
             sumEl.innerHTML = sum;
         }
